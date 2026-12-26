@@ -5,7 +5,14 @@ import { Suspense } from "react";
 import { ProductsContent } from "./ProductContent";
 import { ShopSkeleton } from "@/components/layout/Skeleton/ShopSkeleton";
 
-export function ShopPage() {
+interface IShopPage {
+  searchParams: {
+    search?: string;
+    typeId?: string;
+  };
+}
+
+export function ShopPage({ searchParams }: IShopPage) {
   return (
     <>
       <PageHero
@@ -24,8 +31,11 @@ export function ShopPage() {
         }
         description="Produtos que apoiam o trabalho da organização. Ao comprar, você ajuda diretamente nos cuidados dos nossos animais."
       />
-      <Suspense fallback={<ShopSkeleton />}>
-        <ProductsContent />
+      <Suspense
+        key={`${searchParams.search ?? ""}-${searchParams.typeId ?? ""}`}
+        fallback={<ShopSkeleton />}
+      >
+        <ProductsContent searchParams={searchParams} />
       </Suspense>
       <CTABanner
         variant="primary"

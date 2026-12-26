@@ -2,10 +2,10 @@ export interface IProduct {
   id: string;
   typeId: string;
   name: string;
-  description: string;
+  description: string | null;
   price: number;
-  imgLink: string;
-  material: string;
+  imgLink: string | null;
+  material: string | null;
   active: boolean;
   createdAt: string;
   updatedAt: string;

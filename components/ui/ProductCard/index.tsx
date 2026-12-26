@@ -1,4 +1,4 @@
-import { MoveRight, PackageX } from "lucide-react";
+import { ImageOff, MoveRight, PackageX } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { mainInfo } from "@/constants/mainInfo";
@@ -8,12 +8,14 @@ import { formatCurrency } from "@/utils/formatCurrency";
 
 interface IProductCard {
   product: IProduct;
+  typeName?: string | null;
   variant?: ColorVariantProps;
   expanded?: boolean;
 }
 
 export function ProductCard({
   product,
+  typeName,
   variant = "primary",
   expanded = false,
 }: IProductCard) {
@@ -45,21 +47,32 @@ export function ProductCard({
       <div
         className={`relative overflow-hidden ${expanded ? "h-100" : "h-55"} `}
       >
-        <Image
-          src={product.imgLink}
-          alt={product.name}
-          fill
-          sizes="
-            (max-width: 767px) 100vw,
-            (max-width: 1279px) 50vw,
-            33vw
-          "
-          className={`object-cover transition-[transform,filter] duration-500 ease-out ${
-            isAvailable
-              ? "group-hover:scale-105"
-              : "opacity-75 grayscale-[0.35]"
-          } motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
-        />
+        {product.imgLink ? (
+          <Image
+            src={product.imgLink}
+            alt={product.name}
+            fill
+            sizes="
+              (max-width: 767px) 100vw,
+              (max-width: 1279px) 50vw,
+              33vw
+            "
+            className={`object-cover transition-[transform,filter] duration-500 ease-out ${
+              isAvailable
+                ? "group-hover:scale-105"
+                : "opacity-75 grayscale-[0.35]"
+            } motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className={`flex h-full w-full items-center justify-center bg-black/10 ${
+              !isAvailable ? "opacity-75 grayscale-[0.35]" : ""
+            }`}
+          >
+            <ImageOff size={32} className="opacity-40" />
+          </div>
+        )}
 
         {!isAvailable && (
           <div className="bg-dark/20 absolute inset-0 flex items-center justify-center">
@@ -72,11 +85,11 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-col p-5">
-        {expanded && product.type && (
+        {expanded && typeName && (
           <span
             className={`text-[10px] font-bold tracking-wider uppercase ${variantStyles.secondaryText} `}
           >
-            {product.type}
+            {typeName}
           </span>
         )}
 
