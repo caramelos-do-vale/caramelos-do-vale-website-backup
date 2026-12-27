@@ -31,10 +31,9 @@ export function ShopPage({ searchParams }: IShopPage) {
         }
         description="Produtos que apoiam o trabalho da organização. Ao comprar, você ajuda diretamente nos cuidados dos nossos animais."
       />
-      <Suspense
-        key={`${searchParams.search ?? ""}-${searchParams.typeId ?? ""}`}
-        fallback={<ShopSkeleton />}
-      >
+      {/* Not keyed by the filters: a filter change keeps the filters mounted and only
+          the results show a skeleton (see ProductsSection). */}
+      <Suspense fallback={<ShopSkeleton />}>
         <ProductsContent searchParams={searchParams} />
       </Suspense>
       <CTABanner

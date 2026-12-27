@@ -1,12 +1,13 @@
 "use client";
 import { Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ISelectOption, Select } from "@/components/ui/Select";
 import { IProduct, IProductType } from "@/type/Product";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { ShopResultsSkeleton } from "@/components/layout/Skeleton/ShopSkeleton";
 
 const ALL_TYPES_VALUE = "";
 const SEARCH_DEBOUNCE_MS = 300;
@@ -29,6 +30,33 @@ export function ProductsSection({
 
   const [search, setSearch] = useState(initialSearch);
   const [selectedTypeId, setSelectedTypeId] = useState(initialTypeId);
+  // The navigation runs in a transition: the filters stay mounted and the current results
+  // stay on screen until the new ones arrive; meanwhile only the results show a skeleton.
+  const [isPending, startTransition] = useTransition();
+  // Last filters sent to the URL, and the URL filters last seen: tells our own navigation
+  // apart from an outside one (e.g. the menu link), which must reset the inputs.
+  const [requested, setRequested] = useState({
+    search: initialSearch,
+    typeId: initialTypeId,
+  });
+  const [urlFilters, setUrlFilters] = useState({
+    search: initialSearch,
+    typeId: initialTypeId,
+  });
+  if (
+    initialSearch !== urlFilters.search ||
+    initialTypeId !== urlFilters.typeId
+  ) {
+    setUrlFilters({ search: initialSearch, typeId: initialTypeId });
+    if (
+      initialSearch !== requested.search ||
+      initialTypeId !== requested.typeId
+    ) {
+      setSearch(initialSearch);
+      setSelectedTypeId(initialTypeId);
+      setRequested({ search: initialSearch, typeId: initialTypeId });
+    }
+  }
 
   const hasActiveFilters = Boolean(search || selectedTypeId);
 
@@ -44,8 +72,11 @@ export function ProductsSection({
     if (nextTypeId) params.set("typeId", nextTypeId);
 
     const query = params.toString();
-    router.replace(`${pathname}${query ? `?${query}` : ""}`, {
-      scroll: false,
+    setRequested({ search: nextSearch, typeId: nextTypeId });
+    startTransition(() => {
+      router.replace(`${pathname}${query ? `?${query}` : ""}`, {
+        scroll: false,
+      });
     });
   }
 
@@ -111,8 +142,15 @@ export function ProductsSection({
             aria-live="polite"
             aria-atomic="true"
           >
-            Mostrando <strong className="text-dark">{products.length}</strong>{" "}
-            {products.length === 1 ? "produto" : "produtos"}
+            {isPending ? (
+              "Buscando produtos..."
+            ) : (
+              <>
+                Mostrando{" "}
+                <strong className="text-dark">{products.length}</strong>{" "}
+                {products.length === 1 ? "produto" : "produtos"}
+              </>
+            )}
           </p>
         </div>
 
@@ -127,7 +165,9 @@ export function ProductsSection({
           </button>
         )}
 
-        {products.length === 0 ? (
+        {isPending ? (
+          <ShopResultsSkeleton />
+        ) : products.length === 0 ? (
           <EmptyState
             icon="🛍️"
             title="Nenhum produto encontrado"

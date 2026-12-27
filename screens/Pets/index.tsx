@@ -24,10 +24,9 @@ export async function PetsPage({
         }
         description="Cada um tem uma história e merece um lar cheio de amor."
       />
-      <Suspense
-        key={JSON.stringify(searchParams)}
-        fallback={<AvailablePetsSkeleton />}
-      >
+      {/* Not keyed by the filters: a filter change keeps the filters mounted and only
+          the results show a skeleton (see AvailablePetsSection). */}
+      <Suspense fallback={<AvailablePetsSkeleton />}>
         <AvailablePetsContent searchParams={searchParams} />
       </Suspense>
       <CTABanner
