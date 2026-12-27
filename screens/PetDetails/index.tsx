@@ -5,8 +5,9 @@ import { MoveLeftIcon } from "lucide-react";
 import { PetMainImages } from "./PetMainImages";
 import { PetDetails } from "./PetDetails";
 import { PetImageGallery } from "./PetImageGallery";
-import { EmptyState } from "@/components/layout/EmptyState";
+import { notFound } from "next/navigation";
 import { PetOriginProps } from "@/type/PetOrigin";
+import { petCoverUrl } from "@/utils/petImage";
 
 interface IPetDetailsPage {
   petId: string;
@@ -19,20 +20,12 @@ export async function PetDetailsPage({
 }: IPetDetailsPage) {
   const pet = await getPetById(petId);
 
-  if (!pet) {
-    return (
-      <EmptyState
-        icon="🐾"
-        title="Pet não encontrado"
-        description="Não encontramos o pet que você está procurando."
-      />
-    );
-  }
+  if (!pet) notFound();
 
-  const petPair =
-    pet.tutorship && pet.tutorship?.otherPet && pet.tutorship?.otherPet.id
-      ? await getPetById(pet.tutorship?.otherPet.id)
-      : null;
+  // The other pet of the pair may not be public (e.g. unavailable): then it is not shown.
+  const petPair = pet.tutorship?.otherPet?.id
+    ? await getPetById(pet.tutorship.otherPet.id)
+    : null;
 
   return (
     <>
@@ -52,7 +45,7 @@ export async function PetDetailsPage({
             <PetMainImages
               images={pet.gallery}
               petName={pet.name}
-              petProfileImg={pet.coverImage?.url || ""}
+              petProfileImg={petCoverUrl(pet)}
             />
             <PetDetails pet={pet} petPair={petPair} />
           </div>

@@ -4,6 +4,7 @@ import { MoveRight } from "lucide-react";
 import { IPet } from "@/type/Pet";
 import { ButtonLink } from "../ButtonLink";
 import { Tag } from "../Tag";
+import { petCoverUrl } from "@/utils/petImage";
 
 interface ISponsorshipPairCard {
   pets: [IPet, IPet];
@@ -26,7 +27,7 @@ export function SponsorshipPairCard({ pets }: ISponsorshipPairCard) {
             className="focus-visible:outline-yellow relative overflow-hidden focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
             <Image
-              src={firstPet.coverImage?.url || ""}
+              src={petCoverUrl(firstPet)}
               alt={`Foto de ${firstPet.name}`}
               fill
               sizes="(max-width: 768px) 50vw, 25vw"
@@ -44,7 +45,7 @@ export function SponsorshipPairCard({ pets }: ISponsorshipPairCard) {
             className="focus-visible:outline-yellow relative overflow-hidden focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
             <Image
-              src={secondPet.coverImage?.url || ""}
+              src={petCoverUrl(secondPet)}
               alt={`Foto de ${secondPet.name}`}
               fill
               sizes="(max-width: 768px) 50vw, 25vw"

@@ -5,9 +5,11 @@ import { Tag } from "@/components/ui/Tag";
 import { mainInfo } from "@/constants/mainInfo";
 import { IPet } from "@/type/Pet";
 import { calculatePetAge } from "@/utils/calculatePetAge";
+import { petSizeLabel } from "@/utils/petLabels";
 import { PlusIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { petCoverUrl } from "@/utils/petImage";
 
 interface IPetDetails {
   pet: IPet;
@@ -38,7 +40,9 @@ export function PetDetails({ pet, petPair }: IPetDetails) {
         <div>
           <dt className="sr-only">Porte</dt>
           <dd>
-            <Tag variant="yellow">Porte {pet.size}</Tag>
+            {pet.size && (
+              <Tag variant="yellow">Porte {petSizeLabel(pet.size)}</Tag>
+            )}
           </dd>
         </div>
 
@@ -60,7 +64,7 @@ export function PetDetails({ pet, petPair }: IPetDetails) {
           <div className="relative">
             <div className="relative h-24 w-24">
               <Image
-                src={petPair.coverImage?.url || ""}
+                src={petCoverUrl(petPair)}
                 alt={`Foto de ${pet.name}`}
                 fill
                 className="border-yellow rounded-full border-3 object-cover"

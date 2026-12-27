@@ -3,6 +3,7 @@ import { getPets } from "@/services/pets";
 import { calculatePetAge } from "@/utils/calculatePetAge";
 import Image from "next/image";
 import Link from "next/link";
+import { petCoverUrl } from "@/utils/petImage";
 
 export async function PetsForAdoption() {
   const pets = await getPets({
@@ -24,7 +25,7 @@ export async function PetsForAdoption() {
                 className="group relative flex aspect-square overflow-hidden rounded-3xl md:aspect-4/3"
               >
                 <Image
-                  src={pet.coverImage?.url || ""}
+                  src={petCoverUrl(pet)}
                   alt={`Foto de ${pet.name}`}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"

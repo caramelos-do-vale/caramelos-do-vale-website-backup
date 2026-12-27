@@ -6,6 +6,7 @@ import { SponsorshipButton } from "./SponsorshipButton";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { mainInfo } from "@/constants/mainInfo";
 import { calculatePetAge } from "@/utils/calculatePetAge";
+import { petCoverUrl } from "@/utils/petImage";
 
 export async function PetsForSponsorship() {
   const pets = await getPets({
@@ -33,16 +34,14 @@ export async function PetsForSponsorship() {
         className="relative h-72 sm:h-80"
       >
         <Link
-          href={
-            featuredPet.tutorship ? featuredPet.tutorship.whatsappGroupUrl : "#"
-          }
+          href={featuredPet.tutorship?.whatsappGroupUrl ?? "#"}
           aria-label={`Conheça ${featuredPet.name}`}
           target="_blank"
           rel="noopener noreferrer"
         >
           <figure className="absolute top-0 left-0 z-20 h-64 w-56 overflow-hidden rounded-3xl shadow-[rgba(26,46,56,0.25)_0px_12px_40px] sm:h-72 sm:w-64">
             <Image
-              src={featuredPet.coverImage?.url || ""}
+              src={petCoverUrl(featuredPet)}
               alt={`Foto de ${featuredPet.name}`}
               fill
               sizes="(max-width: 640px) 224px, 256px"
@@ -64,18 +63,14 @@ export async function PetsForSponsorship() {
 
         {secondaryPet && (
           <Link
-            href={
-              secondaryPet.tutorship
-                ? secondaryPet.tutorship.whatsappGroupUrl
-                : "#"
-            }
+            href={secondaryPet.tutorship?.whatsappGroupUrl ?? "#"}
             aria-label={`Conheça ${secondaryPet.name}`}
             target="_blank"
             rel="noopener noreferrer"
           >
             <figure className="border-yellow absolute top-8 left-40 z-30 h-52 w-44 overflow-hidden rounded-3xl border-[3px] shadow-[rgba(26,46,56,0.2)_0px_8px_30px] sm:left-48 sm:h-56 sm:w-48">
               <Image
-                src={secondaryPet.coverImage?.url || ""}
+                src={petCoverUrl(secondaryPet)}
                 alt={`Foto de ${secondaryPet.name}`}
                 fill
                 sizes="(max-width: 640px) 176px, 192px"
@@ -112,7 +107,7 @@ export async function PetsForSponsorship() {
                 <div className="grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl bg-white/60 p-3.5 shadow-[rgba(26,46,56,0.1)_0px_2px_12px]">
                   <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
                     <Image
-                      src={pet.coverImage?.url || ""}
+                      src={petCoverUrl(pet)}
                       alt={`Foto de ${pet.name}`}
                       fill
                       sizes="56px"

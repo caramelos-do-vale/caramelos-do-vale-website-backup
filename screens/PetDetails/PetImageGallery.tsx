@@ -5,7 +5,7 @@ import { IPetImage, PetGender } from "@/type/Pet";
 
 interface IPetImageGallery {
   images: IPetImage[];
-  petGender: PetGender;
+  petGender: PetGender | null;
   petName: string;
 }
 

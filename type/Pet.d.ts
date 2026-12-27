@@ -2,6 +2,7 @@ export type PetGender = "MALE" | "FEMALE";
 
 export type PetSize = "SMALL" | "MEDIUM" | "LARGE";
 
+/** Only these statuses are public. */
 export type PetStatus = "AVAILABLE" | "ADOPTED";
 
 export interface IPetBehaviour {
@@ -18,26 +19,28 @@ export interface IPetImage {
 
 export interface IPetTutorship {
   id: string;
-  whatsappGroupUrl: string;
+  whatsappGroupUrl: string | null;
+  /** null when the pair ended (the other pet died, was deleted or left the program). */
   otherPet: {
     id: string;
     name: string;
-    adoptionName: string;
+    adoptionName: string | null;
   } | null;
 }
 
+/** GET /public/pets item: the public DTO, nothing else. */
 export interface IPet {
   id: string;
   name: string;
-  adoptionName: string;
-  gender: PetGender;
-  size: PetSize;
-  status: PetStatus;
-  birthDate: string;
-  castrated: boolean;
-  description: string;
-  needsSponsorship: boolean;
-  canRetire: boolean;
+  adoptionName: string | null;
+  gender: PetGender | null;
+  size: PetSize | null;
+  status: PetStatus | null;
+  birthDate: string | null;
+  castrated: boolean | null;
+  description: string | null;
+  needsSponsorship: boolean | null;
+  canRetire: boolean | null;
   createdAt: string;
   behaviours: IPetBehaviour[];
   tutorship: IPetTutorship | null;
@@ -52,6 +55,6 @@ export interface PetsMeta {
 }
 
 export interface PetsResponse {
-  data: IProduct[];
-  meta: ProductsMeta;
+  data: IPet[];
+  meta: PetsMeta;
 }

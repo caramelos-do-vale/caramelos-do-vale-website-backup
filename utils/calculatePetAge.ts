@@ -1,5 +1,9 @@
-export function calculatePetAge(birthDate: string): string {
-  const birth = new Date(birthDate);
+/** Age label from a birth date (YYYY-MM-DD or ISO), read as a calendar date. */
+export function calculatePetAge(birthDate: string | null | undefined): string {
+  if (!birthDate) return "Idade não informada";
+  const [y, m, d] = birthDate.slice(0, 10).split("-").map(Number);
+  const birth = new Date(y, m - 1, d);
+  if (Number.isNaN(birth.getTime())) return "Idade não informada";
   const today = new Date();
 
   let years = today.getFullYear() - birth.getFullYear();

@@ -4,8 +4,13 @@ import { mainInfo } from "@/constants/mainInfo";
 import { AvailablePetsContent } from "./AvailablePetsContent";
 import { Suspense } from "react";
 import { AvailablePetsSkeleton } from "@/components/layout/Skeleton/AvailablePetsSkeleton";
+import { PetsSearchParams } from "@/utils/petFilters";
 
-export async function PetsPage() {
+export async function PetsPage({
+  searchParams,
+}: {
+  searchParams: PetsSearchParams;
+}) {
   return (
     <>
       <PageHero
@@ -19,8 +24,11 @@ export async function PetsPage() {
         }
         description="Cada um tem uma história e merece um lar cheio de amor."
       />
-      <Suspense fallback={<AvailablePetsSkeleton />}>
-        <AvailablePetsContent />
+      <Suspense
+        key={JSON.stringify(searchParams)}
+        fallback={<AvailablePetsSkeleton />}
+      >
+        <AvailablePetsContent searchParams={searchParams} />
       </Suspense>
       <CTABanner
         variant="primary"

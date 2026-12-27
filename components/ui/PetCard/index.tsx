@@ -4,6 +4,8 @@ import { Heart, MoveRight } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
 import { IPet } from "@/type/Pet";
 import { calculatePetAge } from "@/utils/calculatePetAge";
+import { petSizeLabel } from "@/utils/petLabels";
+import { petCoverUrl } from "@/utils/petImage";
 
 interface IPetCard {
   pet: IPet;
@@ -20,7 +22,7 @@ export function PetCard({ pet, mode = "adoption" }: IPetCard) {
       >
         <div className="relative aspect-4/3 overflow-hidden">
           <Image
-            src={pet.coverImage?.url || ""}
+            src={petCoverUrl(pet)}
             alt={`Foto de ${pet.name}`}
             fill
             sizes="
@@ -45,7 +47,7 @@ export function PetCard({ pet, mode = "adoption" }: IPetCard) {
             aria-label="Características"
           >
             <Tag variant="blue">{calculatePetAge(pet.birthDate)}</Tag>
-            <Tag variant="yellow">{pet.size}</Tag>
+            {pet.size && <Tag variant="yellow">{petSizeLabel(pet.size)}</Tag>}
             {pet.needsSponsorship && (
               <Tag variant="blue">
                 <Heart aria-hidden="true" size={13} fill="currentColor" />
