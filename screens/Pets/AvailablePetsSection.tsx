@@ -1,59 +1,90 @@
 "use client";
-import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { PetCard } from "@/components/ui/PetCard";
 import { Select } from "@/components/ui/Select";
 import { IPet } from "@/type/Pet";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { AGE_OPTIONS, GENDER_OPTIONS, SIZE_OPTIONS } from "@/utils/petFilters";
+import { AvailablePetsResultsSkeleton } from "@/components/layout/Skeleton/AvailablePetsSkeleton";
 
-interface IAvailablePetsSection {
-  animals: IPet[];
+const SEARCH_DEBOUNCE_MS = 300;
+
+interface IFilters {
+  search: string;
+  size: string;
+  gender: string;
+  age: string;
 }
 
-export function AvailablePetsSection({ animals }: IAvailablePetsSection) {
-  const [search, setSearch] = useState("");
+interface IAvailablePetsSection {
+  pets: IPet[];
+  total: number;
+  page: number;
+  pageSize: number;
+  filters: IFilters;
+}
 
-  const [filters, setFilters] = useState({
-    size: "Todos",
-    gender: "Todos",
-    age: "Todos",
-  });
+export function AvailablePetsSection({
+  pets,
+  total,
+  page,
+  pageSize,
+  filters,
+}: IAvailablePetsSection) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [search, setSearch] = useState(filters.search);
+  // The navigation runs in a transition: the filters stay mounted and the current results
+  // stay on screen until the new ones arrive; meanwhile only the results show a skeleton.
+  const [isPending, startTransition] = useTransition();
+  // Selected values shown while the new results load (the props still hold the old URL).
+  const [shownFilters, setShownFilters] = useOptimistic(filters);
+  // Last search sent to the URL, and the URL search last seen: tells our own navigation
+  // apart from an outside one (e.g. the menu link), which must reset the input.
+  const [requestedSearch, setRequestedSearch] = useState(filters.search);
+  const [urlSearch, setUrlSearch] = useState(filters.search);
+  if (filters.search !== urlSearch) {
+    setUrlSearch(filters.search);
+    if (filters.search !== requestedSearch) {
+      setSearch(filters.search);
+      setRequestedSearch(filters.search);
+    }
+  }
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-  const sizeOptions = useMemo(
-    () => [
-      "Todos",
-      ...new Set(animals.map((animal) => animal.size).filter(Boolean)),
-    ],
-    [animals],
-  );
-
-  const ageOptions = useMemo(
-    () => [
-      "Todos",
-      ...new Set(animals.map((animal) => animal.age).filter(Boolean)),
-    ],
-    [animals],
-  );
-
-  const filteredAnimals = useMemo(() => {
-    return animals.filter((animal) => {
-      const matchesSearch = animal.pet_name
-        .toLowerCase()
-        .includes(search.toLowerCase().trim());
-
-      const matchesSize =
-        filters.size === "Todos" || animal.size === filters.size;
-
-      const matchesGender =
-        filters.gender === "Todos" ||
-        animal.gender?.toLowerCase() === filters.gender.toLowerCase();
-
-      const matchesAge = filters.age === "Todos" || animal.age === filters.age;
-
-      return matchesSearch && matchesSize && matchesGender && matchesAge;
+  function navigate(next: Partial<IFilters> & { page?: number }) {
+    const merged = { ...shownFilters, search, ...next };
+    const params = new URLSearchParams();
+    if (merged.search.trim()) params.set("search", merged.search.trim());
+    if (merged.size) params.set("size", merged.size);
+    if (merged.gender) params.set("gender", merged.gender);
+    if (merged.age) params.set("age", merged.age);
+    // Any filter change goes back to the first page.
+    if (next.page && next.page > 1) params.set("page", String(next.page));
+    const query = params.toString();
+    setRequestedSearch(merged.search.trim());
+    startTransition(() => {
+      setShownFilters({
+        search: merged.search.trim(),
+        size: merged.size,
+        gender: merged.gender,
+        age: merged.age,
+      });
+      router.replace(`${pathname}${query ? `?${query}` : ""}`, {
+        scroll: false,
+      });
     });
-  }, [animals, filters, search]);
+  }
+
+  useEffect(() => {
+    if (search === filters.search) return;
+    const timer = setTimeout(() => navigate({ search }), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
 
   return (
     <section aria-labelledby="available-pets-title">
@@ -85,50 +116,23 @@ export function AvailablePetsSection({ animals }: IAvailablePetsSection) {
             <Select
               id="size_select"
               label="Porte"
-              value={filters.size}
-              onChange={(value) =>
-                setFilters((current) => ({
-                  ...current,
-                  size: value,
-                }))
-              }
-              options={sizeOptions.map((option) => ({
-                label: option,
-                value: option,
-              }))}
+              value={shownFilters.size}
+              onChange={(value) => navigate({ size: value })}
+              options={SIZE_OPTIONS}
             />
-
             <Select
               id="gender_select"
               label="Sexo"
-              value={filters.gender}
-              onChange={(value) =>
-                setFilters((current) => ({
-                  ...current,
-                  gender: value,
-                }))
-              }
-              options={[
-                { label: "Todos", value: "Todos" },
-                { label: "Fêmea", value: "f" },
-                { label: "Macho", value: "m" },
-              ]}
+              value={shownFilters.gender}
+              onChange={(value) => navigate({ gender: value })}
+              options={GENDER_OPTIONS}
             />
-
             <Select
               id="age_select"
               label="Idade"
-              value={filters.age}
-              onChange={(value) =>
-                setFilters((current) => ({
-                  ...current,
-                  age: value,
-                }))
-              }
-              options={ageOptions.map((option) => ({
-                label: option,
-                value: option,
-              }))}
+              value={shownFilters.age}
+              onChange={(value) => navigate({ age: value })}
+              options={AGE_OPTIONS}
             />
           </div>
 
@@ -137,19 +141,56 @@ export function AvailablePetsSection({ animals }: IAvailablePetsSection) {
             aria-live="polite"
             aria-atomic="true"
           >
-            Mostrando{" "}
-            <strong className="text-dark">{filteredAnimals.length}</strong>{" "}
-            {filteredAnimals.length === 1 ? "animal" : "animais"}
+            {isPending ? (
+              "Buscando animais..."
+            ) : (
+              <>
+                <strong className="text-dark">{total}</strong>{" "}
+                {total === 1 ? "animal encontrado" : "animais encontrados"}
+              </>
+            )}
           </p>
         </div>
-        {filteredAnimals.length ? (
-          <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {filteredAnimals.map((animal) => (
-              <li key={animal.pet_id}>
-                <PetCard pet={animal} />
-              </li>
-            ))}
-          </ul>
+        {isPending ? (
+          <AvailablePetsResultsSkeleton />
+        ) : pets.length ? (
+          <>
+            <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {pets.map((pet) => (
+                <li key={pet.id}>
+                  <PetCard pet={pet} />
+                </li>
+              ))}
+            </ul>
+            {totalPages > 1 && (
+              <nav
+                aria-label="Paginação"
+                className="mt-10 flex items-center justify-center gap-4"
+              >
+                <button
+                  type="button"
+                  onClick={() => navigate({ page: page - 1 })}
+                  disabled={page <= 1}
+                  className="border-border text-dark flex h-11 w-11 items-center justify-center rounded-full border bg-white disabled:opacity-40"
+                  aria-label="Página anterior"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <span className="text-dark text-sm">
+                  Página <strong>{page}</strong> de {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigate({ page: page + 1 })}
+                  disabled={page >= totalPages}
+                  className="border-border text-dark flex h-11 w-11 items-center justify-center rounded-full border bg-white disabled:opacity-40"
+                  aria-label="Próxima página"
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </nav>
+            )}
+          </>
         ) : (
           <EmptyState
             icon="🐶"

@@ -26,14 +26,24 @@ export function AvailablePetsSkeleton() {
         </div>
 
         {/* Cards */}
-        <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <li key={index}>
-              <PetCardSkeleton />
-            </li>
-          ))}
-        </ul>
+        <AvailablePetsResultsSkeleton />
       </div>
     </section>
+  );
+}
+
+/** Only the cards grid: shown while a filter or page change loads. */
+export function AvailablePetsResultsSkeleton() {
+  return (
+    <ul
+      aria-label="Carregando animais"
+      className="grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+    >
+      {Array.from({ length: 6 }).map((_, index) => (
+        <li key={index}>
+          <PetCardSkeleton />
+        </li>
+      ))}
+    </ul>
   );
 }

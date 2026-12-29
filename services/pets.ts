@@ -1,92 +1,77 @@
-import { createClient } from "@/lib/supabase/server";
-import { IPet } from "@/type/Pet";
-import { IPetImage } from "@/type/PetImage";
+import { api, ApiError } from "./api";
+import { IPet, PetGender, PetSize, PetsResponse, PetStatus } from "@/type/Pet";
 
-export async function getPetsForAdoption(): Promise<IPet[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("pets_info")
-    .select("*")
-    .eq("adopted", false);
-
-  if (error) {
-    throw new Error("Failed to fetch pets");
-  }
-
-  return data;
+export interface ListPetsParams {
+  behaviourId?: string[];
+  status?: PetStatus[];
+  size?: PetSize[];
+  gender?: PetGender;
+  search?: string;
+  sort?: string;
+  limit?: number;
+  page?: number;
+  needsSponsorship?: boolean;
+  /** Inclusive birth date range, YYYY-MM-DD. */
+  birthDateFrom?: string;
+  birthDateTo?: string;
 }
 
-export async function getPetsforSponsorship(): Promise<IPet[]> {
-  const supabase = await createClient();
+/** The backend's maximum page size. */
+const MAX_PAGE_SIZE = 100;
 
-  const { data, error } = await supabase
-    .from("pets_info")
-    .select("*")
-    .eq("need_sponsorship", true);
+export async function getPets(params?: ListPetsParams): Promise<PetsResponse> {
+  const searchParams = new URLSearchParams();
 
-  if (error) {
-    throw new Error("Failed to fetch pets");
+  if (params?.behaviourId?.length) {
+    searchParams.set("behaviourId", params.behaviourId.join(","));
   }
+  if (params?.status?.length)
+    searchParams.set("status", params.status.join(","));
+  if (params?.size?.length) searchParams.set("size", params.size.join(","));
+  if (params?.gender) searchParams.set("gender", params.gender);
+  if (params?.search) searchParams.set("search", params.search);
+  if (params?.sort) searchParams.set("sort", params.sort);
+  if (params?.limit !== undefined)
+    searchParams.set("limit", String(params.limit));
+  if (params?.page !== undefined) searchParams.set("page", String(params.page));
+  if (params?.needsSponsorship !== undefined) {
+    searchParams.set("needsSponsorship", String(params.needsSponsorship));
+  }
+  if (params?.birthDateFrom)
+    searchParams.set("birthDateFrom", params.birthDateFrom);
+  if (params?.birthDateTo) searchParams.set("birthDateTo", params.birthDateTo);
 
-  return data;
+  const query = searchParams.toString();
+
+  return api<PetsResponse>(`/public/pets${query ? `?${query}` : ""}`);
 }
 
-export async function getPetById(id: number): Promise<IPet> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("pets_info")
-    .select("*")
-    .eq("pet_id", id)
-    .single();
-  if (error) {
-    throw new Error("Failed to fetch pet");
+/** Every page, for lists shown whole (sponsorship needs all pets to build the pairs). */
+export async function getAllPets(
+  params?: Omit<ListPetsParams, "page" | "limit">,
+): Promise<IPet[]> {
+  const pets: IPet[] = [];
+  for (let page = 1; ; page++) {
+    const result = await getPets({ ...params, page, limit: MAX_PAGE_SIZE });
+    pets.push(...result.data);
+    if (!result.data.length || pets.length >= result.meta.total) return pets;
   }
-  return data;
 }
 
-export async function getPetImages(petId: number): Promise<IPetImage[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("images_links")
-    .select("*")
-    .eq("pet_id", petId)
-    .order("profile_photo", { ascending: false });
-
-  if (error) {
-    throw new Error("Failed to fetch pet");
+/** null when the pet does not exist or is not public. */
+export async function getPetById(id: string): Promise<IPet | null> {
+  try {
+    // Single resources come wrapped in { data } (lists come as { data, meta }).
+    const response = await api<{ data: IPet }>(`/public/pets/${id}`);
+    return response.data;
+  } catch (error) {
+    // 400: not a valid id; 404: missing, deleted or not public.
+    if (
+      error instanceof ApiError &&
+      (error.status === 404 || error.status === 400)
+    ) {
+      return null;
+    }
+    throw error;
   }
-  return data;
-}
-
-export async function getPetsforAdoptionHomepage(): Promise<IPet[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("pets_info")
-    .select("*")
-    .eq("adopted", false)
-    .limit(5);
-
-  if (error) {
-    throw new Error("Failed to fetch pets");
-  }
-
-  return data;
-}
-
-export async function getPetsforSponsorshipHomepage(): Promise<IPet[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("pets_info")
-    .select("*")
-    .eq("need_sponsorship", true)
-    .limit(5);
-
-  if (error) {
-    throw new Error("Failed to fetch pets");
-  }
-
-  return data;
 }

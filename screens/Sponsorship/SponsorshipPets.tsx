@@ -1,11 +1,12 @@
 import { EmptyState } from "@/components/layout/EmptyState";
-import { getPetsforSponsorship } from "@/services/pets";
 import { PetsSection } from "./PetsSection";
+import { getAllPets } from "@/services/pets";
 
 export async function SponsorshipPets() {
-  const animals = await getPetsforSponsorship();
+  // Whole list (every page): pairs are built from it. Adopted pets are included.
+  const pets = await getAllPets({ needsSponsorship: true });
 
-  if (!animals.length) {
+  if (!pets.length) {
     return (
       <EmptyState
         icon="💛"
@@ -15,5 +16,5 @@ export async function SponsorshipPets() {
     );
   }
 
-  return <PetsSection pets={animals} />;
+  return <PetsSection pets={pets} />;
 }

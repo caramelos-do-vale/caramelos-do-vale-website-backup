@@ -1,4 +1,4 @@
-import { MoveRight, PackageX } from "lucide-react";
+import { ImageOff, MoveRight, PackageX } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { mainInfo } from "@/constants/mainInfo";
@@ -8,12 +8,14 @@ import { formatCurrency } from "@/utils/formatCurrency";
 
 interface IProductCard {
   product: IProduct;
+  typeName?: string | null;
   variant?: ColorVariantProps;
   expanded?: boolean;
 }
 
 export function ProductCard({
   product,
+  typeName,
   variant = "primary",
   expanded = false,
 }: IProductCard) {
@@ -38,67 +40,43 @@ export function ProductCard({
     },
   }[variant];
 
-  const isAvailable = product.available;
+  const isAvailable = product.active;
 
   const cardContent = (
     <>
       <div
-        className={`
-          relative
-          overflow-hidden
-          ${expanded ? "h-100" : "h-55"}
-        `}
+        className={`relative overflow-hidden ${expanded ? "h-100" : "h-55"} `}
       >
-        <Image
-          src={product.img_link}
-          alt={product.name}
-          fill
-          sizes="
-            (max-width: 767px) 100vw,
-            (max-width: 1279px) 50vw,
-            33vw
-          "
-          className={`
-            object-cover
-            transition-[transform,filter]
-            duration-500
-            ease-out
-            ${
+        {product.imgLink ? (
+          <Image
+            src={product.imgLink}
+            alt={product.name}
+            fill
+            sizes="
+              (max-width: 767px) 100vw,
+              (max-width: 1279px) 50vw,
+              33vw
+            "
+            className={`object-cover transition-[transform,filter] duration-500 ease-out ${
               isAvailable
                 ? "group-hover:scale-105"
-                : "grayscale-[0.35] opacity-75"
-            }
-            motion-reduce:transition-none
-            motion-reduce:group-hover:scale-100
-          `}
-        />
+                : "opacity-75 grayscale-[0.35]"
+            } motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className={`flex h-full w-full items-center justify-center bg-black/10 ${
+              !isAvailable ? "opacity-75 grayscale-[0.35]" : ""
+            }`}
+          >
+            <ImageOff size={32} className="opacity-40" />
+          </div>
+        )}
 
         {!isAvailable && (
-          <div
-            className="
-              absolute
-              inset-0
-              flex
-              items-center
-              justify-center
-              bg-dark/20
-            "
-          >
-            <span
-              className="
-                inline-flex
-                items-center
-                gap-1.5
-                rounded-full
-                bg-dark/90
-                px-3
-                py-1.5
-                text-xs
-                font-bold
-                text-white
-                shadow-lg
-              "
-            >
+          <div className="bg-dark/20 absolute inset-0 flex items-center justify-center">
+            <span className="bg-dark/90 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-white shadow-lg">
               <PackageX size={14} aria-hidden="true" />
               Indisponível
             </span>
@@ -107,39 +85,20 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-col p-5">
-        {expanded && product.type && (
+        {expanded && typeName && (
           <span
-            className={`
-              text-[10px]
-              font-bold
-              uppercase
-              tracking-wider
-              ${variantStyles.secondaryText}
-            `}
+            className={`text-[10px] font-bold tracking-wider uppercase ${variantStyles.secondaryText} `}
           >
-            {product.type}
+            {typeName}
           </span>
         )}
 
-        <h3
-          className="
-            mt-1
-            text-lg
-            font-black
-            leading-tight
-          "
-        >
+        <h3 className="mt-1 text-lg leading-tight font-black">
           {product.name}
         </h3>
 
         {expanded && product.material && (
-          <p
-            className={`
-              mt-1
-              text-sm
-              ${variantStyles.secondaryText}
-            `}
-          >
+          <p className={`mt-1 text-sm ${variantStyles.secondaryText} `}>
             {product.material}
           </p>
         )}
@@ -149,7 +108,7 @@ export function ProductCard({
 
           {isAvailable && (
             <span
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold ${variantStyles.buttonBg}`}
+              className={`flex h-10 w-10 items-center justify-center rounded-full text-lg font-bold ${variantStyles.buttonBg}`}
             >
               <MoveRight aria-hidden="true" size={20} />
             </span>
@@ -163,13 +122,7 @@ export function ProductCard({
     return (
       <article
         aria-label={`${product.name}, produto indisponível`}
-        className={`
-          group
-          overflow-hidden
-          rounded-3xl
-          shadow-[0_4px_24px_rgba(0,0,0,0.2)]
-          ${variantStyles.card}
-        `}
+        className={`group overflow-hidden rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.2)] ${variantStyles.card} `}
       >
         {cardContent}
       </article>
@@ -178,34 +131,14 @@ export function ProductCard({
 
   return (
     <article
-      className={`
-        group
-        overflow-hidden
-        rounded-3xl
-        shadow-[0_4px_24px_rgba(0,0,0,0.2)]
-        transition-[transform,box-shadow]
-        duration-300
-        ease-out
-        hover:-translate-y-1
-        hover:shadow-[0_8px_30px_rgba(0,0,0,0.25)]
-        motion-reduce:transition-none
-        motion-reduce:hover:transform-none
-        ${variantStyles.card}
-      `}
+      className={`group overflow-hidden rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.2)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(0,0,0,0.25)] motion-reduce:transition-none motion-reduce:hover:transform-none ${variantStyles.card} `}
     >
       <Link
         href={mainInfo.whatsapp}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Comprar ${product.name} pelo WhatsApp`}
-        className={`
-          block
-          h-full
-          rounded-3xl
-          ${variantStyles.focus}
-          focus-visible:outline-2
-          focus-visible:outline-offset-4
-        `}
+        className={`block h-full rounded-3xl ${variantStyles.focus} focus-visible:outline-2 focus-visible:outline-offset-4`}
       >
         {cardContent}
       </Link>

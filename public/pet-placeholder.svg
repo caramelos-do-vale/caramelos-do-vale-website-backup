@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Sem foto">
+  <rect width="400" height="300" fill="#f3efe6"/>
+  <g fill="#d9c9a3" transform="translate(200 160)">
+    <ellipse cx="0" cy="22" rx="42" ry="36"/>
+    <ellipse cx="-48" cy="-22" rx="16" ry="21"/>
+    <ellipse cx="-17" cy="-52" rx="16" ry="21"/>
+    <ellipse cx="17" cy="-52" rx="16" ry="21"/>
+    <ellipse cx="48" cy="-22" rx="16" ry="21"/>
+  </g>
+</svg>

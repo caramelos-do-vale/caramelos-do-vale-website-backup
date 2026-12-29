@@ -2,11 +2,17 @@ import { CTABanner } from "@/components/layout/CTABanner";
 import { PageHero } from "@/components/layout/PageHero";
 import { mainInfo } from "@/constants/mainInfo";
 import { Suspense } from "react";
-import { ProductGridSkeleton } from "@/components/layout/Skeleton/ProductGridSkeleton";
 import { ProductsContent } from "./ProductContent";
 import { ShopSkeleton } from "@/components/layout/Skeleton/ShopSkeleton";
 
-export function ShopPage() {
+interface IShopPage {
+  searchParams: {
+    search?: string;
+    typeId?: string;
+  };
+}
+
+export function ShopPage({ searchParams }: IShopPage) {
   return (
     <>
       <PageHero
@@ -25,8 +31,10 @@ export function ShopPage() {
         }
         description="Produtos que apoiam o trabalho da organização. Ao comprar, você ajuda diretamente nos cuidados dos nossos animais."
       />
+      {/* Not keyed by the filters: a filter change keeps the filters mounted and only
+          the results show a skeleton (see ProductsSection). */}
       <Suspense fallback={<ShopSkeleton />}>
-        <ProductsContent />
+        <ProductsContent searchParams={searchParams} />
       </Suspense>
       <CTABanner
         variant="primary"

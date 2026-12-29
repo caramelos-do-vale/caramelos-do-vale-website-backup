@@ -37,3 +37,16 @@ export function ShopSkeleton() {
     </section>
   );
 }
+
+/** Only the products grid (same layout as the results): shown while a filter loads. */
+export function ShopResultsSkeleton() {
+  return (
+    <ul aria-label="Carregando produtos" className="grid gap-5 md:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <li key={index}>
+          <ProductCardSkeleton color="dark" expanded />
+        </li>
+      ))}
+    </ul>
+  );
+}
